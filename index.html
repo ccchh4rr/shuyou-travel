@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>蜀游 · 旅行规划师</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="logo">🧭</span><span>蜀游</span><span class="sub">旅行规划师</span></div>
+  <div class="topbar-right"><span id="city-count" class="count-badge">123 座城市</span><span id="ai-status" class="ai-status">规则行程规划</span></div>
+</header>
+
+<main>
+  <!-- 首页 -->
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <div class="hero-tag">自助旅行规划</div>
+      <h1>想去哪几座城市？<br><em>一站查攻略、排行程</em></h1>
+      <p class="hero-desc">选出发城市、目的地和日期，说偏好，一键生成含景点、美食、机票 / 高铁与市内交通的多日行程</p>
+      <div class="hero-stats">
+        <div><b id="stat-city">123</b><span>座城市</span></div>
+        <div><b>31</b><span>天行程</span></div>
+        <div><b>5</b><span>类偏好</span></div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <!-- 出发城市 -->
+      <div class="field">
+        <label>出发城市 <span class="hint">输入城市名或拼音，覆盖全国 390+ 城市，帮你把机票 / 高铁一起规划好</span></label>
+        <div class="city-search" id="from-box">
+          <input id="from-city" type="text" autocomplete="off" spellcheck="false" placeholder="输入城市名或拼音，如：深圳 / 杭州 / chengdu" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="出发城市">
+          <span class="cs-arrow" aria-hidden="true">▾</span>
+          <div class="cs-drop" id="from-drop" role="listbox"></div>
+        </div>
+      </div>
+
+      <!-- 城市 -->
+      <div class="field">
+        <label>目的地城市 <span class="hint">可多选，按顺序串联</span></label>
+        <div class="chosen" id="chosen"><span class="placeholder">还没选城市，在下方搜索或点热门城市</span></div>
+        <div class="search-wrap">
+          <input type="text" id="city-search" placeholder="搜索城市，如：成都、大理、哈尔滨" autocomplete="off">
+          <div class="suggest" id="suggest"></div>
+        </div>
+        <div class="quick">
+          <span class="quick-label">热门城市</span>
+          <div class="quick-list" id="hot-cities"></div>
+        </div>
+      </div>
+
+      <!-- 日期 -->
+      <div class="field">
+        <label>出行日期 <span class="hint" id="day-hint">选择日期后自动计算天数</span></label>
+        <div class="date-row">
+          <div class="date-box"><span>出发日期</span><input type="date" id="start-date"></div>
+          <div class="date-arrow">→</div>
+          <div class="date-box"><span>返程日期</span><input type="date" id="end-date"></div>
+        </div>
+      </div>
+
+      <!-- 同行人 -->
+      <div class="field">
+        <label>同行人</label>
+        <div class="seg-row" id="group-row">
+          <div class="chip on" data-v="solo">自己 / 朋友</div>
+          <div class="chip" data-v="family">家庭带孩子</div>
+          <div class="chip" data-v="students">同学团体</div>
+        </div>
+      </div>
+
+      <!-- 兴趣 -->
+      <div class="field">
+        <label>兴趣偏好 <span class="hint">可多选，会真实影响推荐</span></label>
+        <div class="chip-row" id="interest-row">
+          <div class="chip" data-v="美食">🍜 美食</div>
+          <div class="chip on" data-v="文化历史">🏛️ 文化历史</div>
+          <div class="chip on" data-v="自然风光">⛰️ 自然风光</div>
+          <div class="chip" data-v="亲子休闲">🎡 亲子休闲</div>
+          <div class="chip" data-v="非遗体验">🧵 非遗体验</div>
+        </div>
+      </div>
+
+      <!-- 预算 -->
+      <div class="field">
+        <label>预算档位 <span class="hint">会影响景点、餐饮与交通建议</span></label>
+        <div class="seg-row" id="budget-row">
+          <div class="chip" data-v="经济">经济实惠</div>
+          <div class="chip on" data-v="适中">适中</div>
+          <div class="chip" data-v="宽裕">宽裕</div>
+        </div>
+      </div>
+
+      <button class="generate-btn" id="generate-btn">生成我的行程 <span>→</span></button>
+      <div class="gen-status" id="gen-status" aria-live="polite"></div>
+      <p class="disclaimer">景点、美食与交通信息为公开资料整理的示例；实际开放时间、门票与班次请以官方发布为准。<br>机票与火车票价格是按距离估算的参考价，不是实时票价；点击「查票价」会跳转到购票平台查询当天价格。</p>
+    </div>
+  </section>
+
+  <!-- 路线 -->
+  <section class="view" id="view-route">
+    <div class="result-head">
+      <div class="result-title"><span class="big">🗺️</span><div><h2>我的多日路线</h2><p id="route-summary">先在首页选择城市与日期</p></div></div>
+      <button class="edit-btn" onclick="go('home')">修改条件</button>
+    </div>
+    <div id="route-body"></div>
+  </section>
+
+  <!-- 景点 -->
+  <section class="view" id="view-spots">
+    <div class="result-head"><div class="result-title"><span class="big">🏞️</span><div><h2>经典景点</h2><p>点开查看详细介绍与为什么值得去</p></div></div></div>
+    <div id="spot-body"></div>
+  </section>
+
+  <!-- 非遗 -->
+  <section class="view" id="view-heritage" aria-labelledby="heritage-heading">
+    <div class="result-head"><div class="result-title"><span class="big" aria-hidden="true">🧵</span><div><h2 id="heritage-heading">非遗与文化</h2><p>认识地方技艺、戏曲和习俗，查找参观与体验线索</p></div></div></div>
+    <div class="guide-filter"><label for="heritage-city">浏览城市</label><select id="heritage-city"></select></div>
+    <div id="heritage-body"></div>
+  </section>
+
+  <!-- 美食 -->
+  <section class="view" id="view-food" aria-labelledby="food-heading">
+    <div class="result-head"><div class="result-title"><span class="big" aria-hidden="true">🍜</span><div><h2 id="food-heading">城市美食</h2><p>找具体门店、招牌菜和当地风味</p></div></div></div>
+    <div class="guide-filter"><label for="food-city">浏览城市</label><select id="food-city"></select></div>
+    <div id="food-body"></div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="主导航">
+  <button type="button" class="tab on" data-v="home" aria-current="page"><span aria-hidden="true">🏠</span>首页</button>
+  <button type="button" class="tab" data-v="route"><span aria-hidden="true">🗺️</span>路线</button>
+  <button type="button" class="tab" data-v="spots"><span aria-hidden="true">🏞️</span>景点</button>
+  <button type="button" class="tab" data-v="heritage"><span aria-hidden="true">🧵</span>非遗</button>
+  <button type="button" class="tab" data-v="food"><span aria-hidden="true">🍜</span>美食</button>
+</nav>
+
+<!-- 景点详情弹窗 -->
+<div class="modal" id="modal">
+  <div class="sheet">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script src="cities.js"></script>
+<script src="enrich.js"></script>
+<script src="enrich2.js"></script>
+<script src="images.js"></script>
+<script src="fallback.js"></script>
+  <script src="spots.js"></script>
+  <script src="heritage.js"></script>
+  <script src="restaurants.js"></script>
+<script src="depart.js"></script>
+<script src="transport.js"></script>
+<script src="train-stations.js"></script>
+<script src="hotels.js"></script>
+
+<script src="app.js"></script>
+</body>
+</html>
