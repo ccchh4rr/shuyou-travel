@@ -1,5 +1,10 @@
 /* 蜀游 v2 — 真正生效的个性化行程规划 */
 const $ = (id) => document.getElementById(id);
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
 const state = {
   cities: [], from: "深圳", start: "", end: "", group: "solo",
   interests: ["文化历史", "自然风光"], budget: "适中",
